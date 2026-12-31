@@ -1,3 +1,4 @@
+import Swal from "sweetalert2";
 import React, { useState } from "react";
 import axios from "axios";
 import "./App.css";
@@ -61,9 +62,10 @@ function App() {
     };
  
        // Add a student
+        // Add a student
     const addStudent = async (e) => {
         e.preventDefault();
- 
+
         try {
             await axios.post(
                 `${API}/students`,
@@ -74,19 +76,45 @@ function App() {
                     }
                 }
             );
- 
+
+            const addedName = name;
+            const addedCourse = course;
+
             setName("");
             setCourse("");
-            setMessage("Student added successfully!");
+            setMessage("");
             await fetchStudents();
+
+            Swal.fire({
+                icon: "success",
+                title: "Student Added!",
+                html: `<b>${addedName}</b> (${addedCourse}) has been added successfully.`,
+                confirmButtonText: "Great!",
+                confirmButtonColor: "#1d4ed8",
+                background: "#ffffff",
+                color: "#1e293b",
+                timer: 2500,
+                timerProgressBar: true,
+                showClass: {
+                    popup: "animate__animated animate__fadeInDown"
+                }
+            });
         } catch (error) {
             setMessage("");
-            alert(
-                error.response?.data?.message ||
-                "Unable to add student"
-            );
+
+            Swal.fire({
+                icon: "warning",
+                title: "Duplicate Record Detected!",
+                text: error.response?.data?.message || "This student and course already exist.",
+                confirmButtonText: "Got it",
+                confirmButtonColor: "#dc2626",
+                background: "#fff5f5",
+                color: "#7f1d1d",
+                iconColor: "#dc2626"
+            });
         }
     };
+
 
     // Delete a student
     const deleteStudent = async (id) => {
