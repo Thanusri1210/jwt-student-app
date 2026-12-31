@@ -134,6 +134,49 @@ app.post("/api/students", verifyToken, (req, res) => {
         student: newStudent
     });
 });
+// PUT /api/students/:id - protected endpoint
+app.put("/api/students/:id", verifyToken, (req, res) => {
+    const id = Number(req.params.id);
+    const { name, course } = req.body;
+
+    if (!name || !course) {
+        return res.status(400).json({
+            message: "Name and course are required"
+        });
+    }
+
+    const index = students.findIndex(s => s.id === id);
+    if (index === -1) {
+        return res.status(404).json({
+            message: "Student not found"
+        });
+    }
+
+    const isDuplicate = students.some(
+        (s) =>
+            s.id !== id &&
+            s.name.trim().toLowerCase() === name.trim().toLowerCase() &&
+            s.course.trim().toLowerCase() === course.trim().toLowerCase()
+    );
+
+    if (isDuplicate) {
+        return res.status(409).json({
+            message: "Duplicate record: Student with this name and course already exists."
+        });
+    }
+
+    students[index] = {
+        ...students[index],
+        name: name.trim(),
+        course: course.trim()
+    };
+
+    res.json({
+        message: "Student updated successfully",
+        student: students[index]
+    });
+});
+
 
 // DELETE /api/students/:id - protected endpoint
 app.delete("/api/students/:id", verifyToken, (req, res) => {
