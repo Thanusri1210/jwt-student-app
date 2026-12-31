@@ -60,7 +60,7 @@ function App() {
         }
     };
  
-    // Add a student
+       // Add a student
     const addStudent = async (e) => {
         e.preventDefault();
  
@@ -80,13 +80,14 @@ function App() {
             setMessage("Student added successfully!");
             await fetchStudents();
         } catch (error) {
-            setMessage(
+            setMessage("");
+            alert(
                 error.response?.data?.message ||
                 "Unable to add student"
             );
         }
     };
- 
+
     // Delete a student
     const deleteStudent = async (id) => {
         try {
