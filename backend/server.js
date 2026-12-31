@@ -109,10 +109,22 @@ app.post("/api/students", verifyToken, (req, res) => {
         });
     }
 
+    const isDuplicate = students.some(
+        (s) =>
+            s.name.trim().toLowerCase() === name.trim().toLowerCase() &&
+            s.course.trim().toLowerCase() === course.trim().toLowerCase()
+    );
+
+    if (isDuplicate) {
+        return res.status(409).json({
+            message: "Duplicate record: Student with this name and course already exists."
+        });
+    }
+
     const newStudent = {
         id: Date.now(),
-        name,
-        course
+        name: name.trim(),
+        course: course.trim()
     };
 
     students.push(newStudent);
